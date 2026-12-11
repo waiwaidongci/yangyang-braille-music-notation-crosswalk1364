@@ -1,0 +1,74 @@
+{
+  "order_id": "RO-CANON-FIXTURE",
+  "scope": "spanish-score",
+  "today": "2026-12-11",
+  "days": ["2026-12-11"],
+  "reveal_date": "2026-12-11",
+  "letters": {
+    "A": ["pkg-late-a"],
+    "B": ["pkg-late-b"]
+  },
+  "packages": [
+    {
+      "package_id": "pkg-24",
+      "revision": 2,
+      "letters": ["A", "B"],
+      "release_date": "2026-12-11",
+      "clears": [{"location": "es/pitch/cells/⠙", "meaning": "pitch-d"}]
+    },
+    {
+      "package_id": "pkg-8",
+      "revision": 2,
+      "letters": ["A", "B"],
+      "release_date": "2026-12-11",
+      "clears": [{"location": "es/pitch/cells/⠋", "meaning": "pitch-f"}]
+    },
+    {
+      "package_id": "pkg-late-a",
+      "revision": 3,
+      "letters": ["A"],
+      "release_date": "2026-12-11",
+      "clears": [{"location": "es/duration/cells/⠃", "meaning": "dur-quarter"}]
+    },
+    {
+      "package_id": "pkg-late-b",
+      "revision": 3,
+      "letters": ["B"],
+      "release_date": "2026-12-11",
+      "clears": [{"location": "es/duration/cells/⠉", "meaning": "dur-half"}]
+    }
+  ],
+  "classes": [
+    {
+      "class_id": "c24",
+      "students": 24,
+      "start_date": "2026-12-11",
+      "end_date": "2026-12-11",
+      "suspended_editions": [1, 2, 3, 4],
+      "spots": [
+        {"position": "pitch", "language": "es", "cells": "⠙", "max_encounters": 1}
+      ]
+    },
+    {
+      "class_id": "c8a",
+      "students": 8,
+      "start_date": "2026-12-11",
+      "end_date": "2026-12-11",
+      "suspended_editions": [1, 2, 3, 4],
+      "spots": [
+        {"position": "pitch", "language": "es", "cells": "⠋", "max_encounters": 1}
+      ]
+    },
+    {
+      "class_id": "c8b",
+      "students": 8,
+      "start_date": "2026-12-11",
+      "end_date": "2026-12-11",
+      "suspended_editions": [1, 2, 3, 4],
+      "spots": [
+        {"position": "pitch", "language": "es", "cells": "⠋", "max_encounters": 1}
+      ]
+    }
+  ],
+  "prefer": "students"
+}

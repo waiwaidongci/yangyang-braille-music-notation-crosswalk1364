@@ -1,0 +1,162 @@
+[
+  {
+    "action": "stage-music-crosswalk",
+    "data": {
+      "edition": "scen-hist-1",
+      "source": "Spanish score four editions",
+      "entries": [
+        {"id": "es-note-d", "revision": 1, "scope": "spanish-score", "context": "pitch", "language": "es", "cells": "⠙", "label": "nota re", "music": "pitch-d", "table": "Spanish table"},
+        {"id": "es-note-e", "revision": 1, "scope": "spanish-score", "context": "pitch", "language": "es", "cells": "⠙", "label": "nota mi", "music": "pitch-e", "table": "Spanish table"}
+      ]
+    },
+    "expect": {"accepted": 2, "rejected": 0}
+  },
+  {
+    "action": "publish-music-notation",
+    "data": {"edition": "scen-hist-1", "expected_generation": 0},
+    "expect": {"generation": 1, "applied": 2}
+  },
+  {
+    "action": "check-notation-round-trips",
+    "data": {"scope": "spanish-score"},
+    "expect": {"status": "degraded", "violations": 1, "generation": 1}
+  },
+  {
+    "action": "stage-music-crosswalk",
+    "data": {
+      "edition": "scen-hist-2",
+      "source": "Spanish score editions",
+      "entries": [
+        {"id": "es-note-f", "revision": 1, "scope": "spanish-score", "context": "pitch", "language": "es", "cells": "⠋", "label": "nota fa", "music": "pitch-f", "table": "Spanish table"}
+      ]
+    },
+    "expect": {"accepted": 1}
+  },
+  {
+    "action": "publish-music-notation",
+    "data": {"edition": "scen-hist-2", "expected_generation": 1},
+    "expect": {"generation": 2}
+  },
+  {
+    "action": "check-notation-round-trips",
+    "data": {"scope": "spanish-score"},
+    "expect": {"status": "degraded", "generation": 2}
+  },
+  {
+    "action": "stage-music-crosswalk",
+    "data": {
+      "edition": "scen-hist-3",
+      "source": "Spanish score editions",
+      "entries": [
+        {"id": "es-note-g", "revision": 1, "scope": "spanish-score", "context": "pitch", "language": "es", "cells": "⠛", "label": "nota sol", "music": "pitch-g", "table": "Spanish table"}
+      ]
+    },
+    "expect": {"accepted": 1}
+  },
+  {
+    "action": "publish-music-notation",
+    "data": {"edition": "scen-hist-3", "expected_generation": 2},
+    "expect": {"generation": 3}
+  },
+  {
+    "action": "check-notation-round-trips",
+    "data": {"scope": "spanish-score"},
+    "expect": {"status": "degraded", "generation": 3}
+  },
+  {
+    "action": "stage-music-crosswalk",
+    "data": {
+      "edition": "scen-hist-4",
+      "source": "Spanish score editions",
+      "entries": [
+        {"id": "es-note-a", "revision": 1, "scope": "spanish-score", "context": "pitch", "language": "es", "cells": "⠟", "label": "nota la", "music": "pitch-a", "table": "Spanish table"}
+      ]
+    },
+    "expect": {"accepted": 1}
+  },
+  {
+    "action": "publish-music-notation",
+    "data": {"edition": "scen-hist-4", "expected_generation": 3},
+    "expect": {"generation": 4}
+  },
+  {
+    "action": "check-notation-round-trips",
+    "data": {"scope": "spanish-score"},
+    "expect": {"status": "degraded", "violations": 1, "generation": 4}
+  },
+  {
+    "action": "track-recurring-findings",
+    "data": {"scope": "spanish-score"},
+    "expect": {"report_count": 4, "episode_count": 1}
+  },
+  {
+    "action": "read-doubt-episodes",
+    "data": {"scope": "spanish-score", "location": "es/pitch/cells/⠙"},
+    "expect": {"head_generation": 4}
+  },
+  {
+    "action": "issue-resumption-order",
+    "data": {
+      "order_id": "RO-SCEN",
+      "scope": "spanish-score",
+      "today": "2026-12-11",
+      "days": ["2026-12-11"],
+      "reveal_date": "2026-12-11",
+      "letters": {"A": ["pkg-late-a"], "B": ["pkg-late-b"]},
+      "packages": [
+        {"package_id": "pkg-24", "revision": 2, "letters": ["A", "B"], "release_date": "2026-12-11",
+         "clears": [{"location": "es/pitch/cells/⠙", "meaning": "pitch-d"}]},
+        {"package_id": "pkg-8", "revision": 2, "letters": ["A", "B"], "release_date": "2026-12-11",
+         "clears": [{"location": "es/pitch/cells/⠋", "meaning": "pitch-f"}]},
+        {"package_id": "pkg-late-a", "revision": 3, "letters": ["A"], "release_date": "2026-12-11",
+         "clears": [{"location": "es/duration/cells/⠃", "meaning": "dur-quarter"}]},
+        {"package_id": "pkg-late-b", "revision": 3, "letters": ["B"], "release_date": "2026-12-11",
+         "clears": [{"location": "es/duration/cells/⠉", "meaning": "dur-half"}]}
+      ],
+      "classes": [
+        {"class_id": "c24", "students": 24, "start_date": "2026-12-11", "end_date": "2026-12-11",
+         "suspended_editions": [1, 2, 3, 4],
+         "spots": [{"position": "pitch", "language": "es", "cells": "⠙", "max_encounters": 1}]},
+        {"class_id": "c8a", "students": 8, "start_date": "2026-12-11", "end_date": "2026-12-11",
+         "suspended_editions": [1, 2, 3, 4],
+         "spots": [{"position": "pitch", "language": "es", "cells": "⠋", "max_encounters": 1}]},
+        {"class_id": "c8b", "students": 8, "start_date": "2026-12-11", "end_date": "2026-12-11",
+         "suspended_editions": [1, 2, 3, 4],
+         "spots": [{"position": "pitch", "language": "es", "cells": "⠋", "max_encounters": 1}]}
+      ],
+      "prefer": "students"
+    },
+    "expect": {"created": true, "class_count": 1, "student_count": 24, "signed_key": "classes=1,students=24"}
+  },
+  {
+    "action": "print-correction-package",
+    "data": {"order_id": "RO-SCEN", "package_id": "pkg-24", "day_index": 0, "operator": "clerk-ana"},
+    "expect": {"printed": true, "created": true}
+  },
+  {
+    "action": "read-resumption-order",
+    "data": {"order_id": "RO-SCEN"},
+    "expect": {"order_id": "RO-SCEN", "table_generation": 4}
+  },
+  {
+    "action": "record-class-reading",
+    "data": {"order_id": "RO-SCEN", "class_id": "c24", "date": "2026-12-11",
+             "location": "es/pitch/cells/⠙", "meaning": "pitch-d", "teacher": "teacher-ruiz"},
+    "expect": {"created": true}
+  },
+  {
+    "action": "reveal-correction-letter",
+    "data": {"order_id": "RO-SCEN", "letter": "A"},
+    "expect": {"revealed": true, "revealed_letter": "A"}
+  },
+  {
+    "action": "reveal-correction-letter",
+    "data": {"order_id": "RO-SCEN", "letter": "B"},
+    "error": 409
+  },
+  {
+    "action": "reconcile-resumption-order",
+    "data": {"order_id": "RO-SCEN"},
+    "expect": {"ok": true}
+  }
+]

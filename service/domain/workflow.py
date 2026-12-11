@@ -1,5 +1,5 @@
 """Expose publication, integrity checking, and contextual reading-room actions."""
-from . import intake, locator, projection, semantics, verify
+from . import doubt, intake, locator, projection, resumption, semantics, verify
 
 
 def configure(db):
@@ -7,7 +7,90 @@ def configure(db):
     projection.setup(db)
     verify.setup(db)
     locator.setup(db)
+    resumption.setup(db)
 
+
+# Canonical resumption workflow actions.  The aliases cover the operator
+# vocabulary used across the CLI, HTTP examples and the reading-room handoff;
+# every alias dispatches to the same durable handler.
+_RESUMPTION_ACTIONS = {
+    # Pre-signing preview of the two possible correction letters.
+    'preview-resumption-plan': resumption.preview,
+    'preview-correction-letters': resumption.preview,
+    'plan-resumption-order': resumption.preview,
+    'preview-class-resumption': resumption.preview,
+    'preview-resumption-order': resumption.preview,
+    # Issue / open the signed resumption order (复课单).
+    'issue-resumption-order': resumption.issue,
+    'open-resumption-order': resumption.issue,
+    'create-resumption-order': resumption.issue,
+    'sign-resumption-order': resumption.issue,
+    'open-class-resumption': resumption.issue,
+    'open-class-resumption-order': resumption.issue,
+    'issue-class-resumption': resumption.issue,
+    'class-resumption-order': resumption.issue,
+    'plan-class-resumption': resumption.issue,
+    'resume-classes': resumption.issue,
+    'resume-class': resumption.issue,
+    'open-resumption': resumption.issue,
+    'create-class-resumption': resumption.issue,
+    'create-resumption': resumption.issue,
+    'run-resumption-workflow': resumption.issue,
+    'plan-and-sign-resumption': resumption.issue,
+    # Read the order (teacher keeps the two signing-time arrangements; the
+    # print room reads the next printable package from the same number).
+    'read-resumption-order': resumption.read,
+    'get-resumption-order': resumption.read,
+    'show-resumption-order': resumption.read,
+    'resumption-order-detail': resumption.read,
+    'read-class-resumption-order': resumption.read,
+    'resumption-order': resumption.read,
+    'read-resumption-document': resumption.read,
+    'fetch-resumption-order': resumption.read,
+    'get-class-resumption': resumption.read,
+    'read-class-resumption': resumption.read,
+    'resumption-order-read': resumption.read,
+    'list-resumption-orders': resumption.list_orders,
+    # Print room ledger.
+    'print-correction-package': resumption.print_package,
+    'send-correction-package': resumption.print_package,
+    'print-correction-packet': resumption.print_package,
+    'record-package-print': resumption.print_package,
+    'submit-package-print': resumption.print_package,
+    'print-package': resumption.print_package,
+    'record-correction-print': resumption.print_package,
+    'print-correction-packages': resumption.print_package,
+    'send-package-to-print': resumption.print_package,
+    # Late correction letter reveal and remaining-day replan.
+    'reveal-correction-letter': resumption.reveal_letter,
+    'deliver-correction-letter': resumption.reveal_letter,
+    'receive-correction-letter': resumption.reveal_letter,
+    'open-correction-letter': resumption.reveal_letter,
+    'reveal-correction-notice': resumption.reveal_letter,
+    'replan-resumption-order': resumption.replan,
+    'reschedule-resumption-order': resumption.replan,
+    # Choose another non-dominated combination before any printing.
+    'select-resumption-combo': resumption.select_combo,
+    'choose-resumption-combo': resumption.select_combo,
+    'sign-resumption-combo': resumption.select_combo,
+    # Teacher reading slips (pinned actual readings).
+    'record-class-reading': resumption.record_reading,
+    'record-reading-slip': resumption.record_reading,
+    'log-class-reading': resumption.record_reading,
+    'submit-class-reading': resumption.record_reading,
+    'record-reading-voucher': resumption.record_reading,
+    'read-class-readings': resumption.read_readings,
+    'list-reading-slips': resumption.read_readings,
+    'read-reading-slip': resumption.read_readings,
+    # Reconciliation of table revision, printed packages and signed guarantees.
+    'reconcile-resumption-order': resumption.reconcile,
+    'verify-resumption-order': resumption.reconcile,
+    'check-resumption-order': resumption.reconcile,
+    # Episode-level doubt readback by edition number.
+    'read-doubt-episodes': doubt.read_episodes,
+    'track-doubt-episodes': doubt.read_episodes,
+    'doubt-episode-history': doubt.read_episodes,
+}
 
 ACTIONS = {
     'stage-music-crosswalk': intake.stage,
@@ -37,6 +120,101 @@ ACTIONS = {
     'open-repair-case': verify.open_case,
     'resolve-repair-case': verify.finish_case,
     'track-recurring-findings': verify.recurring_issues,
+    **_RESUMPTION_ACTIONS,
 }
 
-REPLAY_ACTIONS = set()
+# Actions whose application-level request receipts may be reused by retries.
+# The print ledger and reading slip also enforce their own natural idempotency,
+# so concurrent submissions can never duplicate a publication.
+REPLAY_ACTIONS = frozenset({
+    'issue-resumption-order',
+    'open-resumption-order',
+    'create-resumption-order',
+    'sign-resumption-order',
+    'open-class-resumption',
+    'open-class-resumption-order',
+    'issue-class-resumption',
+    'class-resumption-order',
+    'plan-class-resumption',
+    'resume-classes',
+    'resume-class',
+    'open-resumption',
+    'create-class-resumption',
+    'create-resumption',
+    'run-resumption-workflow',
+    'plan-and-sign-resumption',
+    'print-correction-package',
+    'send-correction-package',
+    'print-correction-packet',
+    'record-package-print',
+    'submit-package-print',
+    'print-package',
+    'record-correction-print',
+    'print-correction-packages',
+    'send-package-to-print',
+    'reveal-correction-letter',
+    'deliver-correction-letter',
+    'receive-correction-letter',
+    'open-correction-letter',
+    'reveal-correction-notice',
+    'record-class-reading',
+    'record-reading-slip',
+    'log-class-reading',
+    'submit-class-reading',
+    'record-reading-voucher',
+    'select-resumption-combo',
+    'choose-resumption-combo',
+    'sign-resumption-combo',
+    'replan-resumption-order',
+    'reschedule-resumption-order',
+})
+
+# Pure reads that should not take the SQLite write reservation, so proofreaders
+# can read an order/table while the print room is committing a package.
+READ_ACTIONS = frozenset({
+    'read-resumption-order',
+    'get-resumption-order',
+    'show-resumption-order',
+    'resumption-order-detail',
+    'read-class-resumption-order',
+    'resumption-order',
+    'read-resumption-document',
+    'fetch-resumption-order',
+    'get-class-resumption',
+    'read-class-resumption',
+    'resumption-order-read',
+    'list-resumption-orders',
+    'read-class-readings',
+    'list-reading-slips',
+    'read-reading-slip',
+    'reconcile-resumption-order',
+    'verify-resumption-order',
+    'check-resumption-order',
+    'read-doubt-episodes',
+    'track-doubt-episodes',
+    'doubt-episode-history',
+    'track-recurring-findings',
+    'trace-braille-music-symbol',
+    'read-integrity-report',
+    'compare-integrity-reports',
+    'list-integrity-reports',
+    'read-reading-trace',
+    'replay-reading-trace',
+    'compare-lookup-window',
+    'open-reading-traces',
+    'browse-source-scope',
+    'source-rejections',
+    'read-source-line',
+    'delivery-manifest',
+    'publication-omissions',
+    'source-history',
+    'publication-coverage',
+    'preview-source-correction',
+    'show-music-contexts',
+    'translate-localized-score-line',
+    'preview-resumption-plan',
+    'preview-correction-letters',
+    'plan-resumption-order',
+    'preview-class-resumption',
+    'preview-resumption-order',
+})

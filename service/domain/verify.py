@@ -4,7 +4,7 @@ import json
 
 from ..codec import encode, payload_hash
 from ..errors import ServiceError
-from . import intake, projection, semantics
+from . import doubt, intake, projection, semantics
 
 
 @dataclass(frozen=True)
@@ -123,21 +123,63 @@ def listings(db, data):
 
 
 def recurring_issues(db, data):
+    """Track doubt identities as episodes rather than per-report mentions.
+
+    The identity is ``scope/language/position/key-kind/value`` (the scope is
+    fixed by this action).  Four consecutive degraded reports for the same
+    still-ambiguous symbol are one episode; a clear edition in between starts
+    a recurrence.  Editions without reports are reconstructed from the
+    published generations, so missed checks still count.
+    """
     scope = intake.identifier(data.get('scope'), 'scope')
     before = intake.integer(data.get('before', intake.MAX_REV), 'before', 1)
     span = intake.integer(data.get('limit', 12), 'limit', 2, 50)
     rows = db.execute('''SELECT id,generation,status,issues FROM integrity_report
-        WHERE scope=? AND rule=? AND id<? ORDER BY generation DESC,id DESC LIMIT ?''', (scope, semantics.INVARIANT, before, span)).fetchall()
-    track = {}
+        WHERE scope=? AND rule=? AND id<? ORDER BY generation DESC,id DESC LIMIT ?''',
+                      (scope, semantics.INVARIANT, before, span)).fetchall()
+    report_count = len(rows)
+    latest_generation = rows[0]['generation'] if rows else projection.head(db)
+    report_track = {}
     for row in reversed(rows):
         for issue in json.loads(row['issues']):
             location = issue['location']
-            if location not in track:
-                track[location] = {'location': location, 'first_generation': row['generation'], 'occurrences': 0}
-            seen = track[location]
-            seen['last_generation'] = row['generation']
-            seen['occurrences'] += 1
-    active_generation = rows[0]['generation'] if rows else None
-    output = [dict(item, unresolved=item['last_generation'] == active_generation) for item in track.values()]
-    output.sort(key=lambda item: (-item['occurrences'], item['location']))
-    return {'scope': scope, 'report_count': len(rows), 'observations': output, 'latest_generation': active_generation}
+            tracked = report_track.setdefault(location, {
+                'location': location, 'first_generation': row['generation'],
+                'last_generation': row['generation'], 'report_occurrences': 0})
+            tracked['last_generation'] = row['generation']
+            tracked['report_occurrences'] += 1
+
+    observations = []
+    episode_total = 0
+    if rows:
+        generation_low = min(row['generation'] for row in rows)
+        generation_high = max(row['generation'] for row in rows)
+        states = doubt.ambiguity_states(db, scope, generation_low, generation_high)
+        commits = doubt.commit_map(db)
+        checked = doubt.checked_generations(db, scope)
+        episodes_map = doubt.build_episodes(states, commits, checked)
+        for location, legacy in report_track.items():
+            episodes = episodes_map.get(location, [])
+            episode_total += len(episodes)
+            unresolved = location in states.get(generation_high, {})
+            observations.append({
+                'location': location,
+                'identity': doubt.identity_of_location(location, scope),
+                'first_generation': episodes[0]['start_generation'] if episodes else legacy['first_generation'],
+                'last_generation': episodes[-1]['end_generation'] if episodes else legacy['last_generation'],
+                # Fixed counting: one still-running ambiguity run is one occurrence.
+                'occurrences': len(episodes),
+                'episode_count': len(episodes),
+                'edition_occurrences': sum(len(episode['generations']) for episode in episodes),
+                'report_occurrences': legacy['report_occurrences'],
+                'unresolved': unresolved,
+                'recurred': len(episodes) > 1,
+                'episodes': episodes,
+            })
+    observations.sort(key=lambda item: (-item['occurrences'], item['location']))
+    return {'scope': scope, 'report_count': report_count, 'observations': observations,
+            'latest_generation': latest_generation, 'episode_count': episode_total,
+            'entry_action': 'issue-resumption-order',
+            'resumption_entry': {'action': 'issue-resumption-order', 'scope': scope,
+                                 'guide': 'Open a resumption order for suspended-handout classes; '
+                                          'each spot tolerance is compared with these episodes.'}}

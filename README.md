@@ -47,6 +47,8 @@ service/             业务服务包
     projection.py      Fold deliveries into versioned source indexes with per-entity revision fences.
     semantics.py       Resolve Braille music token crosswalks without losing notation context.
     verify.py          Compute coverage checks from the durable read model and compare successive reports.
+    doubt.py           Fold recurring ambiguities into edition-spanning episodes with recurrence splits.
+    resumption.py      Signed class resumption orders, two-letter Pareto planning, print ledger, reveal and reading pins.
     workflow.py        Expose publication, integrity checking, and contextual reading-room actions.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
 fixtures/            演示步骤及可复用业务示例输入
@@ -63,4 +65,5 @@ Makefile             test、demo 和 run 快捷命令
 
 - [HTTP 接口](docs/API.md)与[HTTP 示例请求](examples/actions.http)
 - [端到端演示](docs/SCENARIO.md)
+- [疑点段追踪与班级复课单](docs/RESUMPTION.md)
 - [备份与恢复](docs/OPERATIONS.md)
